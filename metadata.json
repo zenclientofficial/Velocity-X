@@ -1,0 +1,6 @@
+{
+  "name": "VELOCITY X — Unity 6 LTS Bootstrap",
+  "description": "Stage 0 bootstrap repository and file explorer for VELOCITY X, an Android 3D open-world racing game built with Unity 6 LTS, URP, and C#.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
