@@ -1,0 +1,9 @@
+[
+  { "Type": 0, "DisplayName": "ASPHALT", "Grip": 1.00, "RollingResistance": 0.018, "PunctureRisk": 0.08, "DustAmount": 0.05, "SkidSound": 1.0, "Tint": {"r": 0.14, "g": 0.145, "b": 0.155, "a": 1} },
+  { "Type": 1, "DisplayName": "CONCRETE", "Grip": 0.96, "RollingResistance": 0.020, "PunctureRisk": 0.10, "DustAmount": 0.05, "SkidSound": 0.9, "Tint": {"r": 0.42, "g": 0.43, "b": 0.44, "a": 1} },
+  { "Type": 2, "DisplayName": "DIRT", "Grip": 0.66, "RollingResistance": 0.045, "PunctureRisk": 0.55, "DustAmount": 0.65, "SkidSound": 0.5, "Tint": {"r": 0.34, "g": 0.25, "b": 0.16, "a": 1} },
+  { "Type": 3, "DisplayName": "GRAVEL", "Grip": 0.58, "RollingResistance": 0.060, "PunctureRisk": 0.90, "DustAmount": 0.95, "SkidSound": 0.4, "Tint": {"r": 0.46, "g": 0.42, "b": 0.35, "a": 1} },
+  { "Type": 4, "DisplayName": "WET", "Grip": 0.72, "RollingResistance": 0.022, "PunctureRisk": 0.05, "DustAmount": 0.15, "SkidSound": 0.8, "Tint": {"r": 0.11, "g": 0.12, "b": 0.14, "a": 1} },
+  { "Type": 5, "DisplayName": "RUMBLE", "Grip": 0.78, "RollingResistance": 0.035, "PunctureRisk": 0.35, "DustAmount": 0.30, "SkidSound": 0.7, "Tint": {"r": 0.55, "g": 0.20, "b": 0.18, "a": 1} },
+  { "Type": 6, "DisplayName": "GRASS", "Grip": 0.48, "RollingResistance": 0.075, "PunctureRisk": 0.30, "DustAmount": 0.70, "SkidSound": 0.3, "Tint": {"r": 0.19, "g": 0.32, "b": 0.14, "a": 1} }
+]

@@ -1,0 +1,7 @@
+[
+  { "Id": "clear", "Weather": 0, "FogDensity": 0.0012, "Cloudiness": 0.15, "RainIntensity": 0, "SunIntensity": 1.05, "RoadWetness": 0, "WindSpeed": 2, "SkyColor": {"r": 0.42, "g": 0.62, "b": 0.86, "a": 1}, "FogColor": {"r": 0.62, "g": 0.74, "b": 0.88, "a": 1}, "TransitionSeconds": 8, "Weight": 0.55 },
+  { "Id": "overcast", "Weather": 1, "FogDensity": 0.0028, "Cloudiness": 0.75, "RainIntensity": 0, "SunIntensity": 0.62, "RoadWetness": 0.05, "WindSpeed": 5, "SkyColor": {"r": 0.46, "g": 0.50, "b": 0.56, "a": 1}, "FogColor": {"r": 0.54, "g": 0.57, "b": 0.62, "a": 1}, "TransitionSeconds": 10, "Weight": 0.20 },
+  { "Id": "rain", "Weather": 2, "FogDensity": 0.0045, "Cloudiness": 0.95, "RainIntensity": 0.85, "SunIntensity": 0.45, "RoadWetness": 0.85, "WindSpeed": 8, "SkyColor": {"r": 0.30, "g": 0.36, "b": 0.44, "a": 1}, "FogColor": {"r": 0.38, "g": 0.44, "b": 0.52, "a": 1}, "TransitionSeconds": 12, "Weight": 0.16 },
+  { "Id": "fog", "Weather": 3, "FogDensity": 0.011, "Cloudiness": 0.65, "RainIntensity": 0, "SunIntensity": 0.55, "RoadWetness": 0.20, "WindSpeed": 1.5, "SkyColor": {"r": 0.62, "g": 0.66, "b": 0.70, "a": 1}, "FogColor": {"r": 0.68, "g": 0.72, "b": 0.76, "a": 1}, "TransitionSeconds": 14, "Weight": 0.06 },
+  { "Id": "storm", "Weather": 4, "FogDensity": 0.007, "Cloudiness": 1.0, "RainIntensity": 1.0, "SunIntensity": 0.28, "RoadWetness": 1.0, "WindSpeed": 14, "SkyColor": {"r": 0.20, "g": 0.24, "b": 0.30, "a": 1}, "FogColor": {"r": 0.26, "g": 0.30, "b": 0.36, "a": 1}, "TransitionSeconds": 10, "Weight": 0.03 }
+]

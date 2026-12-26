@@ -1,0 +1,11 @@
+{
+  "StructuralDamageScale": 1.35,
+  "EngineDamageScale": 0.95,
+  "GlassShatterImpulse": 9000,
+  "DentIntensity": 0.06,
+  "SmokeThreshold": 65,
+  "FireThreshold": 18,
+  "LimpModeThreshold": 32,
+  "FireDamagePerSecond": 5,
+  "RepairCostPerPoint": 85
+}

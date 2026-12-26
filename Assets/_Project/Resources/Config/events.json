@@ -1,0 +1,82 @@
+[
+  {
+    "EventId": "coastal_sprint",
+    "DisplayName": "Coastal Sprint",
+    "Description": "Point-to-point boulevard run at full throttle",
+    "Type": 0, "SegmentIndex": 15, "StartT": 0.04, "EndT": 0.68,
+    "Laps": 1, "TimeLimit": 130, "TargetScore": 0,
+    "RewardCurrency": 6500, "RewardXP": 900, "RewardReputation": 60,
+    "RequiredCarClass": 0, "WeatherOverride": -1, "TimeOfDayOverride": -1,
+    "EnableAI": true, "AIRacerCount": 3
+  },
+  {
+    "EventId": "highway_circuit",
+    "DisplayName": "Meridian Highway Circuit",
+    "Description": "Full loop of the elevated highway ring",
+    "Type": 1, "SegmentIndex": 0, "StartT": 0.0, "EndT": 0.98,
+    "Laps": 1, "TimeLimit": 260, "TargetScore": 0,
+    "RewardCurrency": 9500, "RewardXP": 1400, "RewardReputation": 95,
+    "RequiredCarClass": 1, "WeatherOverride": -1, "TimeOfDayOverride": 19.5,
+    "EnableAI": true, "AIRacerCount": 5
+  },
+  {
+    "EventId": "mountain_trial",
+    "DisplayName": "Ridge Time Trial",
+    "Description": "Beat the clock through mountain switchbacks",
+    "Type": 2, "SegmentIndex": 16, "StartT": 0.03, "EndT": 0.96,
+    "Laps": 1, "TimeLimit": 160, "TargetScore": 0,
+    "RewardCurrency": 7800, "RewardXP": 1150, "RewardReputation": 75,
+    "RequiredCarClass": 0, "WeatherOverride": 2, "TimeOfDayOverride": 7.5,
+    "EnableAI": false, "AIRacerCount": 0
+  },
+  {
+    "EventId": "harbor_drift",
+    "DisplayName": "Harbor Drift Showdown",
+    "Description": "Chain drifts around the industrial harbor loop",
+    "Type": 3, "SegmentIndex": 19, "StartT": 0.02, "EndT": 0.95,
+    "Laps": 1, "TimeLimit": 180, "TargetScore": 12000,
+    "RewardCurrency": 5500, "RewardXP": 850, "RewardReputation": 55,
+    "RequiredCarClass": 0, "WeatherOverride": -1, "TimeOfDayOverride": 21.0,
+    "EnableAI": false, "AIRacerCount": 0
+  },
+  {
+    "EventId": "highway_speed_trap",
+    "DisplayName": "Velocity Trap",
+    "Description": "Cross the highway speed camera above 180 km/h",
+    "Type": 4, "SegmentIndex": 0, "StartT": 0.10, "EndT": 0.32,
+    "Laps": 1, "TimeLimit": 90, "TargetScore": 180,
+    "RewardCurrency": 4800, "RewardXP": 650, "RewardReputation": 40,
+    "RequiredCarClass": 0, "WeatherOverride": 0, "TimeOfDayOverride": 12.0,
+    "EnableAI": false, "AIRacerCount": 0
+  },
+  {
+    "EventId": "canyon_drift",
+    "DisplayName": "Canyon Slide",
+    "Description": "High-altitude drift zone on the ridge road",
+    "Type": 3, "SegmentIndex": 16, "StartT": 0.20, "EndT": 0.82,
+    "Laps": 1, "TimeLimit": 160, "TargetScore": 16000,
+    "RewardCurrency": 6000, "RewardXP": 950, "RewardReputation": 60,
+    "RequiredCarClass": 0, "WeatherOverride": -1, "TimeOfDayOverride": -1,
+    "EnableAI": false, "AIRacerCount": 0
+  },
+  {
+    "EventId": "industrial_sprint",
+    "DisplayName": "Foundry Dash",
+    "Description": "Fast industrial connector sprint",
+    "Type": 0, "SegmentIndex": 17, "StartT": 0.04, "EndT": 0.92,
+    "Laps": 1, "TimeLimit": 95, "TargetScore": 0,
+    "RewardCurrency": 5200, "RewardXP": 720, "RewardReputation": 45,
+    "RequiredCarClass": 0, "WeatherOverride": -1, "TimeOfDayOverride": -1,
+    "EnableAI": true, "AIRacerCount": 2
+  },
+  {
+    "EventId": "ramp_danger_sign",
+    "DisplayName": "Coastal Leap",
+    "Description": "Launch off the ramp and clear the danger sign",
+    "Type": 5, "SegmentIndex": 18, "StartT": 0.45, "EndT": 0.98,
+    "Laps": 1, "TimeLimit": 75, "TargetScore": 80,
+    "RewardCurrency": 4500, "RewardXP": 600, "RewardReputation": 35,
+    "RequiredCarClass": 0, "WeatherOverride": 0, "TimeOfDayOverride": 15.0,
+    "EnableAI": false, "AIRacerCount": 0
+  }
+]

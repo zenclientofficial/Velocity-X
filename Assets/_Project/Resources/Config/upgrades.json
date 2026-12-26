@@ -1,0 +1,6 @@
+[
+  { "Type": 0, "DisplayName": "ENGINE", "MaxLevel": 4, "Costs": [4500, 9500, 18000, 32000], "BonusPerLevel": 0.09, "Description": "Peak torque and top speed" },
+  { "Type": 1, "DisplayName": "TIRES", "MaxLevel": 4, "Costs": [3200, 7200, 14000, 26000], "BonusPerLevel": 0.07, "Description": "Grip, braking and puncture resistance" },
+  { "Type": 2, "DisplayName": "NITRO", "MaxLevel": 4, "Costs": [3800, 8200, 15500, 28000], "BonusPerLevel": 0.16, "Description": "Boost thrust and capacity" },
+  { "Type": 3, "DisplayName": "SUSPENSION", "MaxLevel": 4, "Costs": [3000, 6800, 13000, 24000], "BonusPerLevel": 0.08, "Description": "Handling stability and anti-roll" }
+]

@@ -1,0 +1,12 @@
+{
+  "referenceResolution": [1920, 1080],
+  "safeArea": true,
+  "elements": {
+    "economyPanel": { "anchor": "top-left", "offset": [32, -110, 400, -32] },
+    "toastBanner": { "anchor": "top-center", "offset": [0, -150, 0, -90] },
+    "minimap": { "anchor": "top-right", "size": [248, 248], "updateHz": 10 },
+    "cluster": { "anchor": "bottom-left", "offset": [32, 32, 560, 260] },
+    "driftPopup": { "anchor": "center-bottom", "y": 0.25 },
+    "telemetry": { "anchor": "top-left", "offset": [32, -320, 700, -280], "toggle": "ShowTelemetry" }
+  }
+}

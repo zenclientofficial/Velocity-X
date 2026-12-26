@@ -1,0 +1,100 @@
+name: Build VELOCITY_X.apk (Unity 6 LTS / Android ARM64 IL2CPP)
+
+# Push to main/master or trigger manually (Actions -> Build VELOCITY_X.apk -> Run workflow).
+# Requires Unity license secrets in Settings > Secrets and variables > Actions:
+#   Personal (free): UNITY_LICENSE (raw XML or base64 of Unity_lic.ulf) + UNITY_EMAIL + UNITY_PASSWORD
+#   Pro/Enterprise:  UNITY_SERIAL + UNITY_EMAIL + UNITY_PASSWORD
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: velocityx-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android:
+    name: Unity 6 LTS -> VELOCITY_X.apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: true
+
+      - name: Verify Unity license secret
+        env:
+          HAS_LICENSE: ${{ secrets.UNITY_LICENSE != '' || secrets.UNITY_SERIAL != '' }}
+        run: |
+          if [ "$HAS_LICENSE" != "true" ]; then
+            echo "::error::Missing Unity license. Add UNITY_LICENSE (base64 of Unity_lic.ulf) or UNITY_SERIAL + UNITY_EMAIL + UNITY_PASSWORD in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - name: Free disk space for Android SDK / IL2CPP
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          android: true
+          tool-cache: false
+          large-packages: true
+          docker-images: false
+          swap-storage: true
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Unity6-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-Unity6-Android-
+
+      - name: Cache Unity IL2CPP incremental build
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/_github_home/.cache/unity3d/bee
+          key: Bee-Unity6-Android-${{ github.sha }}
+          restore-keys: |
+            Bee-Unity6-Android-
+
+      - name: Build Android APK (Unity 6 LTS, IL2CPP, ARM64, Vulkan/GLES3)
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_SERIAL: ${{ secrets.UNITY_SERIAL }}
+        with:
+          targetPlatform: Android
+          unityVersion: 6000.0.35f1
+          buildMethod: VelocityX.EditorTools.AndroidBuildScript.Build
+          androidExportType: androidPackage
+          androidVersionCode: 1
+          versioning: None
+          allowDirtyBuild: true
+          customParameters: -vxBuildName VELOCITY_X -vxBuildOutput Builds
+
+      - name: Prepare VELOCITY_X.apk artifact
+        shell: bash
+        run: |
+          APK=$(find Builds build -type f -name '*.apk' 2>/dev/null | head -n 1)
+          if [ -z "$APK" ]; then
+            echo "::error::Unity build did not produce an APK in Builds/ or build/"
+            exit 1
+          fi
+          cp "$APK" VELOCITY_X.apk
+          ls -lh VELOCITY_X.apk
+
+      - name: Upload VELOCITY_X.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: VELOCITY_X
+          path: VELOCITY_X.apk
+          if-no-files-found: error
+          retention-days: 30

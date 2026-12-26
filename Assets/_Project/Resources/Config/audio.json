@@ -1,0 +1,9 @@
+{
+  "BankId": "main",
+  "MasterVolume": 0.85,
+  "SfxVolume": 0.90,
+  "EngineVolume": 0.80,
+  "MusicVolume": 0.45,
+  "DuckAmount": 0.45,
+  "MusicTheme": "HorizonDrive"
+}

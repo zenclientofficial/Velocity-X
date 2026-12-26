@@ -1,30 +1,48 @@
 # VELOCITY X — Development Log
 
-## 2026-12-26 — Stage 0: Project Bootstrap & Android Architecture
+## 2026-12-26 — Autonomous full build delivery
 
-### Summary
-Initialized the complete **VELOCITY X** Unity 6 LTS (`6000.0.28f1`) + URP `17.0.3` Android project scaffold from scratch. Focused on clean assembly boundaries, zero-GC runtime foundations, deterministic physics configuration, and repeatable Editor automation before authoring any vehicle or world gameplay code.
+### Environment
+- Workspace: `/data/user/0/ai.antigem/files/home/projects` (Android/Termux, no Unity Editor installed)
+- Action: generated complete Unity 6 LTS + URP + C# project source tree under `VelocityX/`.
 
-### Key Architectural Decisions
-1. **Explicit C# Assembly Boundaries (`VelocityX.Runtime`, `VelocityX.Editor`, `VelocityX.Tests.EditMode`):** Isolates editor-only build/validation scripts and NUnit tests from Android runtime IL2CPP builds to keep compile times tight and prevent accidental `UnityEditor` leaks.
-2. **Idempotent Bootstrap via `ProjectBootstrapValidator.cs`:** Rather than hand-editing fragile Unity binary/YAML project settings outside the Editor, tags, custom layers (`8–19`), the physics collision ignore matrix, Linear color space, ARM64/IL2CPP, Vulkan+GLES3 fallback, ASTC subtarget, and URP mobile quality assets are applied programmatically and verified with one menu action or CI call.
-3. **60 Hz Physics Alignment:** Set `FixedTimestepSeconds = 1f / 60f` and `MaxAllowedTimestepSeconds = 0.05f` with `autoSyncTransforms = false` and `reuseCollisionCallbacks = true` to deliver predictable WheelCollider suspension response without GC spikes on mid-range Android CPUs.
-4. **Native RenderPass & Zero Bandwidth Waste:** Configured `URP_Mobile_Renderer.asset` with `m_UseNativeRenderPass: 1`, disabled opaque texture copies on Low/Balanced tiers, and defined concrete ASTC compression and mipmap memory budgets (`256 MB` / `384 MB` / `512 MB`).
-5. **512m Chunk Grid with Hysteresis:** Standardized `ChunkSizeMeters = 512f`, load radius `1` (3×3 neighborhood), unload radius `2`, and floating-origin shift threshold `1024f`.
+### Stage 0 — Bootstrap
+- Created full folder layout (`Scripts/Core|Vehicle|World|Streaming|AI|Races|UI|Audio|Save|EditorTools`, `Scenes`, `Prefabs`, `Materials`, `Textures`, `Shaders`, `Config`, `Resources`, `ScriptableObjects`, `Settings`, `UI`, `Input`, `ProjectSettings`, `Packages`, `Tools`).
+- Added `Packages/manifest.json` for Unity 6 LTS/URP/Input System/Burst/Mathematics/Cinemachine/UGUI.
+- Added ProjectSettings (ProjectVersion 6000.0.35f1, PlayerSettings, TagManager, DynamicsManager, GraphicsSettings, EditorBuildSettings).
+- Added URP mobile profile JSON, input actions, UI layout JSONs.
+- Implemented Editor tools: `ProjectBootstrap`, `ConfigAssetBuilder`, `SceneSetupTool`, `LayerMatrixValidator`, `ValidationSuite`, `AndroidBuildScript`.
+- Added `Tools/generate_assets.py` to deterministically generate textures, scenes, prefabs, materials, and `.meta` GUIDs.
 
-### Files Created
-- `Packages/manifest.json`, `ProjectSettings/ProjectVersion.txt`
-- `Assets/_Project/Scripts/VelocityX.Runtime.asmdef`
-- `Assets/_Project/Editor/VelocityX.Editor.asmdef`
-- `Assets/_Project/Tests/EditMode/VelocityX.Tests.EditMode.asmdef`
-- `Assets/_Project/Settings/URP_Mobile_Renderer.asset`
-- `Assets/_Project/Settings/URP_Mobile_Low.profile.json`, `URP_Mobile_Balanced.profile.json`, `URP_Mobile_High.profile.json`
-- `Assets/_Project/Scripts/Core/GameConstants.cs`, `FrameBudgetMonitor.cs`, `ServiceLocator.cs`
-- `Assets/_Project/Editor/ProjectBootstrapValidator.cs`, `SceneSetupUtility.cs`, `AndroidBuildAutomation.cs`
-- `Assets/_Project/Tests/EditMode/Stage0BootstrapTests.cs`
-- `README.md`, `ARCHITECTURE.md`, `PROJECT_STATUS.md`, `TODO.md`, `DEVELOPMENT_LOG.md`
+### Stage 1 — Core + drivable car
+- Implemented core runtime: `GameLoop` (manual physics sim, fixed 60Hz), `ServiceLocator`, `EventBus`, `MathUtil`, `ObjectPool`, `FrameProfiler`, `QualityManager`.
+- Implemented `InputRouter` (Input System + touch channels + gyro tilt/calibration) and `CameraRig` (chase/far/hood/orbit/photo, FOV kick, trauma shake, collision pull-in).
+- Implemented `SceneFlow` async transitions and `CoroutineRunner`.
+- Implemented vehicle system: `VehicleConfig/UpgradeConfig`, `VehiclePhysics` (WheelCollider, torque curve, gears, ABS/TCS/ESP, nitro, aero, anti-roll, drift), `VehicleDamage` (mesh dent, glass shatter, smoke/fire, limp), `TireDamage` (puncture/blowout/detach, rim contact), `DetachedWheel` pooled rigidbody, `RewindRecorder` (6s/30Hz ring buffer), `VehicleVisual` procedural mesh + paint/livery, `VehicleVFX`, `VehicleAudio`, `VehicleController`, `VehicleFactory`.
 
-### Verification & Open Items
-- Static inspection verified zero `TODO` stubs, zero `Update()` heap allocations in `FrameBudgetMonitor.cs`, and complete layer/tag/collision symmetry in `GameConstants.cs`.
-- Tightened `GameConstants.IgnoredCollisionPairs` to exclude self-collisions for `Checkpoint`, `TriggerZone`, `WheelRaycastIgnore`, `ReflectionProxy`, and `Barrier`, plus ignored contacts between `WheelRaycastIgnore`/`ReflectionProxy` and non-vehicle layers (48 total ignored pairs).
-- Unity Editor local run pending to execute `ProjectBootstrapValidator.ValidateProjectConfiguration()`, `SceneSetupUtility.GenerateSceneSkeleton()`, and `Stage0BootstrapTests`.
+### Stage 2 — Open world + streaming
+- Implemented `RoadGraph` deterministic network (highway/city/coast/mountain/industrial/ramp/harbor) and terrain elevation function.
+- Implemented `SurfaceSampler`, `MaterialLibrary`, `WorldBuilder` (merged chunk meshes: terrain/roads/markings/barriers/buildings/windows), `WorldChunk`, `ChunkLoader`, `ChunkStreamer`, `FloatingOrigin`.
+- Implemented `WeatherSystem` (clear/overcast/rain/fog/storm blend, wetness, fog, rain particles) and `DayNightCycle`.
+
+### Stage 3 — Traffic, races, AI
+- Implemented pooled traffic: `TrafficVehicle` + `TrafficManager` (spawn/cull/lane-follow/brake/overtake/origin shift).
+- Implemented AI racing: `AIDriverBrain`, `AIRacer`.
+- Implemented race/events: `Checkpoint`, `RaceEventConfig`, `RaceManager` (countdown/checkpoints/wrong-way/rewards/AI spawn), `ActivityZone`, `ActivityManager` (Danger Signs/Speed Traps/Drift Zones + photo capture).
+
+### Stage 4 — Garage/progression/save
+- Implemented `SaveManager` encrypted atomic save (AES-256-CBC + HMAC-SHA256, backup), `PlayerProfile`, `EconomySystem`, `GarageManager`.
+- Implemented Garage UI (car purchase/select, upgrades, paint, livery, stats) and menu flow.
+
+### Stage 5 — Audio, VFX, UI polish, QA/build
+- Implemented procedural `SoundLibrary` (engine loops, squeal/grind/nitro, impacts, chime, music/rain) and `AudioManager`.
+- Implemented mobile HUD/minimap/touch controls/settings/pause/photo/loading UI.
+- Implemented `WorldRuntime` for World/Garage scenes.
+- Added URP mobile shaders (CarPaint, Road, SkidDecal, SimpleLitInstanced).
+- Added JSON configs: 4 cars, 4 upgrades, 5 weather presets, 7 surfaces, 8 events, damage, audio.
+- Ran static sanity pass in this environment: C# brace balance check (no mismatches) and fixed compile-risk issues (missing `using UnityEngine` in `EventBus`; missing `using VelocityX.Core` in save classes; missing AI/Races usings in world classes; `SceneFlow.UnloadAdditive` async-operation coroutine signature; qualified audio calls in race/activity managers).
+- Generated deterministic assets (scenes/prefabs/materials/textures/metas): 292 files total.
+
+### Verification status
+- **Static checks (this env):** passed (brace balance, targeted compile-risk fixes).
+- **Unity compile/PlayMode/Android build:** not executed here (Unity Editor unavailable). Run `ValidationSuite`, PlayMode smoke, and Android batchmode build in Unity 6000.0.35f1.

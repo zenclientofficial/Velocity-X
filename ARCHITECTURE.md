@@ -1,79 +1,89 @@
-# VELOCITY X — System Architecture
+# VELOCITY X — Architecture
 
-## 1. Platform & Engine Baseline
-- **Engine:** Unity 6 LTS (`6000.0.28f1`)
-- **Render Pipeline:** Universal Render Pipeline (`17.0.3`), Forward Renderer with Native RenderPass (`m_UseNativeRenderPass: 1`)
-- **Target Platform:** Android (`ARM64`, `IL2CPP`, `API 26` min / `API 35` target)
-- **Graphics APIs:** Vulkan (primary), OpenGLES3 (fallback)
-- **Color Space:** Linear
-- **Texture Compression:** ASTC (`4x4` UI/High, `5x5–6x6` Balanced, `8x8` Low)
-- **Input:** Unity Input System (`1.11.2`) supporting Touch, Tilt/Gyro, and Gamepad
+## Runtime composition
 
-## 2. Folder & Assembly Layout
-```text
-Assets/_Project/
-├── Scripts/
-│   ├── VelocityX.Runtime.asmdef
-│   ├── Core/           (GameConstants, FrameBudgetMonitor, ServiceLocator)
-│   ├── Vehicle/        (Stage 1: Suspension, WheelCollider/slip curve, assists, nitro)
-│   ├── World/          (Stage 2: Zones, surface tags, landmarks, time-of-day lighting)
-│   ├── Streaming/      (Stage 2: Grid chunk loader, pooling, floating origin)
-│   ├── AI/             (Stage 3: Traffic lane follower, braking, overtaking, AI racers)
-│   ├── Races/          (Stage 3: Sprints, circuits, time trials, drift zones, speed traps)
-│   ├── UI/             (Stage 1/4: Touch HUD, minimap, garage, pause, telemetry)
-│   ├── Audio/          (Stage 5: Layered engine RPM SFX, tires, collisions, ducking)
-│   └── Save/           (Stage 4: Versioned JSON + integrity checksum + cloud interface)
-├── Editor/
-│   ├── VelocityX.Editor.asmdef
-│   ├── ProjectBootstrapValidator.cs
-│   ├── SceneSetupUtility.cs
-│   └── AndroidBuildAutomation.cs
-├── Tests/EditMode/
-│   ├── VelocityX.Tests.EditMode.asmdef
-│   └── Stage0BootstrapTests.cs
-├── Settings/
-│   ├── URP_Mobile_Renderer.asset
-│   ├── URP_Mobile_Low.profile.json
-│   ├── URP_Mobile_Balanced.profile.json
-│   └── URP_Mobile_High.profile.json
-├── Scenes/             (Boot, MainMenu, World_Core, World_Chunk_01, World_Chunk_02, Garage)
-├── Prefabs/            (Vehicles, TrackProps, Checkpoints, Traffic, FX, UI)
-├── Materials/
-├── Textures/
-├── ScriptableObjects/  (Cars, Tuning, Upgrades, Races, Audio)
-└── UI/
-```
+`GameLoop` (scene bootstrap, DontDestroyOnLoad) is the only global tick owner. It:
+- sets mobile frame cap / fixed timestep (`60 Hz` fixed, manual `Physics.Simulate`),
+- registers core services in deterministic priority order,
+- dispatches `FixedTick` (after physics step), `Tick`, and `LateTick`,
+- owns pause/focus save behavior.
 
-## 3. Physics Layer Allocation & Performance Rules
-- **Fixed Timestep:** `1/60s` (`0.01667s`) aligned to target 60 FPS mobile loop; `maximumDeltaTime = 0.05s`.
-- **Solver Iterations:** `6` position / `2` velocity; `autoSyncTransforms = false`; `reuseCollisionCallbacks = true`.
-- **Custom Layers (`8–19`):**
-  - `8` Road · `9` OffroadTerrain · `10` PlayerVehicle · `11` TrafficVehicle · `12` AIRacer · `13` Barrier · `14` Checkpoint · `15` EnvironmentStatic · `16` DynamicProp · `17` WheelRaycastIgnore · `18` TriggerZone · `19` ReflectionProxy.
-- Static-to-static, trigger-to-world, checkpoint-to-world, and reflection-proxy contacts are explicitly disabled in `GameConstants.IgnoredCollisionPairs` and enforced by `ProjectBootstrapValidator`.
+`ServiceLocator` holds services by concrete type + interface type and maintains sorted tick lists. `EventBus` is a typed static pub/sub (struct events, no per-publish allocations).
 
-## 4. Open-World Streaming Strategy
-- **Grid Cell Size:** `512m × 512m` (`ChunkSizeMeters = 512f`).
-- **Active Neighborhood:** Chebyshev radius `1` (`3 × 3` loaded chunks) with unload hysteresis radius `2` to eliminate border thrashing.
-- **Floating Origin:** Shift root coordinates when player distance exceeds `1024m` to preserve float32 physics and shadow precision.
-- **Pooling:** Traffic vehicles, tire smoke, sparks, skid decals, and checkpoint gates pre-allocated per chunk budget.
+## Core services (priority)
 
-## 5. Android URP Quality Tiers
-| Setting | Low (30–45 FPS Floor) | Balanced (60 FPS Target) | High (60 FPS Flagship) |
-| :--- | :--- | :--- | :--- |
-| Render Scale | 0.75 (Bilinear) | 0.90 (STP) | 1.00 (STP) |
-| MSAA | Off (1×) | 2× | 4× |
-| HDR | Off | Off | On |
-| Main Light Shadows | 512 / 35m / 1 cascade | 1024 / 55m / 2 cascades | 2048 / 85m / 2 cascades |
-| Soft Shadows | Off | Off | On |
-| Additional Lights / Obj | 1 (Per-Vertex) | 2 (Per-Pixel) | 4 (Per-Pixel) |
-| Post Processing | Disabled | Vignette + ColorAdj (LDR 16) | Bloom + Vignette + ColorAdj (HDR 32) |
-| ASTC Compression | 8×8 albedo / 6×6 normal | 6×6 albedo / 5×5 normal | 4×4 albedo / 4×4 normal |
-| MipMap Memory Budget | 256 MB | 384 MB | 512 MB |
-| SRP Batcher | Enabled | Enabled | Enabled |
+| Priority | Service | Responsibility |
+|---:|---|---|
+| -100 | FrameProfiler | frame/GC telemetry, adaptive quality hook |
+| -95 | SaveManager | encrypted local save/settings, atomic backup, cloud hook |
+| -90 | EconomySystem | currency/XP/rep/level curve, awards/spend |
+| -80 | QualityManager | URP tier, render scale, shadows/LOD/particle budget, adaptive downgrade |
+| -70 | InputRouter | Input System + touch + gyro tilt, unified `InputState` |
+| -65 | AudioManager | mixer groups, music/rain loops, one-shot pool, event ducking |
+| -60 | WorldClock | 24h day/night clock |
+| -50 | RoadGraph | deterministic analytic road network + terrain elevation |
+| -45 | WeatherSystem | clear/overcast/rain/fog/storm blend, wetness, fog, rain particles |
+| -40 | SurfaceSampler | raycast + road-graph surface/grip/wetness sampling |
+| -30 | AssetPoolRegistry | pooled FX/skidmarks/detached wheels/traffic prefabs |
+| -20 | GarageManager | ownership/upgrades/paint, player spawn/switch/respawn |
+| -15 | ActivityManager | Danger Sign/Speed Trap/Drift Zone + Photo capture |
+| -10 | ChunkStreamer | grid streaming, additive chunk scenes, floating origin |
+| -5 | TrafficManager | pooled ambient traffic density/lane behavior |
+| 0 | RaceManager | event state machine/checkpoints/wrong-way/rewards/AI racers |
+| 100 | SceneFlow | async scene transitions, screen-state gating |
 
-## 6. Scene Flow & Boot Order
-1. `Boot.unity` — Initializes `FrameBudgetMonitor`, `ServiceLocator`, save loader, and quality tier selection.
-2. `MainMenu.unity` — Lightweight showroom entry, settings, and launch triggers.
-3. `World_Core.unity` — Persistent sun/sky lighting, weather, audio bank, pooled traffic/FX managers.
-4. `World_Chunk_01.unity` / `World_Chunk_02.unity` — Additive open-world streaming tiles.
-5. `Garage.unity` — Isolated vehicle inspection bay for upgrades, paint, and livery customization.
+Player/AI vehicles (`VehicleController`) self-register as tickables for physics/audio/VFX sync.
+
+## Vehicle stack
+
+`VehicleController` (facade) owns:
+- `VehiclePhysics`: WheelCollider drivetrain, torque curve, gear shift, ABS/TCS/ESP, nitro, aero/downforce, anti-roll, drift.
+- `VehicleDamage`: impulse-based structural/engine damage, dent mesh deformation, glass shatter, smoke/fire, limp mode, repair.
+- `TireDamage`: wear/heat/pressure, puncture/blowout/detach thresholds, detached wheel spawn, rim scrape contact state.
+- `RewindRecorder`: fixed ring buffer (180 frames, 6s @ 30Hz) storing pose/velocity/damage/tire/nitro.
+- `VehicleVisual`: procedural car mesh + wheels/lights/glass, paint/livery, dent vertex displacement.
+- `VehicleVFX`: pooled skidmarks/smoke/sparks/nitro/flame/burst; budget-aware.
+- `VehicleAudio`: procedural layered loops (low/mid/whine/squeal/grind/nitro) + one-shots.
+
+Configs are data-driven (`VehicleConfig`, `UpgradeConfig`, `DamageProfileConfig`) loaded via `ConfigCatalog` from Resources ScriptableObjects (built by Editor tool) with JSON fallback in `Resources/Config`.
+
+## Open world / streaming
+
+`RoadGraph` generates deterministic segments (seeded): highway loop, N/S-E/W city avenues, coastal boulevard, mountain switchbacks, industrial connector, ramp, harbor loop. It also provides analytic terrain elevation (`ElevationAt`) used by both road placement and chunk terrain meshes.
+
+`WorldBuilder` builds a `WorldChunk` (one grid cell) into merged meshes: terrain, road ribbons, lane markings, guardrails, buildings/windows. Chunk content is created/destroyed through pooling-friendly lifecycle and uses SRP-batcher-compatible/shared materials.
+
+`ChunkStreamer` keeps a radius of active procedural chunks around the player, queues authored additive scenes (`World_Chunk_01/02`) through `ChunkLoader`, and applies `FloatingOrigin` rebasing when far from origin.
+
+## AI / races
+
+`TrafficManager` maintains a pooled set of kinematic traffic vehicles near the player (distance cull/spawn). `TrafficVehicle` follows road lanes, brakes for blockers/player, and can switch lane when clear.
+
+`RaceManager` runs event state machine (`Countdown -> Running -> Finished/Failed`) with checkpoint gates, wrong-way check, split toast, position estimate, reward payout, and optional AI racers. `AIRacer` drives the same `VehicleController` physics through `AIDriverBrain` (pure pursuit + curvature speed control + avoidance).
+
+`ActivityManager` owns always-on open-world activities (speed trap/drift zone/danger sign) and photo capture.
+
+## UI
+
+Runtime uGUI is built procedurally by `UIFactory` (no prefab dependency for core HUD/menus). `UIRoot` toggles `HUD`, `TouchControls`, `Menu`, `Garage`, `Pause`, `PhotoModeUI`, `LoadingScreen`, and `SettingsPanel` based on `SceneFlow` screen + pause state. Minimap renders to a `Texture2D` Color32 buffer at 10Hz.
+
+## Save / cloud
+
+`SaveManager` stores profile + settings as JSON, encrypted with device-derived AES-256-CBC key (PBKDF2) and HMAC-SHA256 integrity tag (`VLX1` header). Writes are atomic (`.tmp` then replace) with `.bak` fallback. `ICloudSaveProvider` is the cloud-ready seam.
+
+## Mobile performance rules
+
+- Manual physics stepping (`Physics.simulate=false`) from `GameLoop` only.
+- Fixed-size buffers/ring buffers for rewind, minimap pixels, traffic active list.
+- Object pools for FX, skid decals, detached wheels, traffic.
+- Minimal per-frame allocations in hot paths (no LINQ/foreach allocations, no string formatting in Update except debug telemetry when enabled).
+- URP mobile tiers (Low/Medium/High/Ultra), ASTC textures, SRP batcher, shadow distance/particle budget scaling.
+- Chunk mesh merging + LODGroup + distance culling.
+
+## Editor/build automation
+
+- `ProjectBootstrap`: URP pipelines, Android player settings, tags/layers, ASTC importer overrides, build scene list.
+- `ConfigAssetBuilder`: JSON -> ScriptableObject assets under `Resources/ScriptableObjects`.
+- `SceneSetupTool`: deterministic rebuild of 6 scenes.
+- `LayerMatrixValidator` + `ValidationSuite`: config/scene/shader/settings/physics sanity checks.
+- `AndroidBuildScript`: batchmode build entry point (`VX_BUILD_AAB`, `VX_BUILD_OUTPUT`).

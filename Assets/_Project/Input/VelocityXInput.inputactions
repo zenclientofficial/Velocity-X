@@ -1,0 +1,61 @@
+{
+    "name": "VelocityXInput",
+    "maps": [
+        {
+            "name": "Driving",
+            "id": "8a4b0d20-11cc-4a0e-9c10-3d6e51a7b001",
+            "actions": [
+                { "name": "SteerLeft", "type": "Button", "id": "00000001-0000-0000-0000-000000000001", "expectedControlType": "Button" },
+                { "name": "SteerRight", "type": "Button", "id": "00000001-0000-0000-0000-000000000002", "expectedControlType": "Button" },
+                { "name": "SteerStick", "type": "Value", "id": "00000001-0000-0000-0000-000000000003", "expectedControlType": "Axis" },
+                { "name": "Throttle", "type": "Button", "id": "00000001-0000-0000-0000-000000000004", "expectedControlType": "Button" },
+                { "name": "ThrottleTrigger", "type": "Value", "id": "00000001-0000-0000-0000-000000000005", "expectedControlType": "Axis" },
+                { "name": "Brake", "type": "Button", "id": "00000001-0000-0000-0000-000000000006", "expectedControlType": "Button" },
+                { "name": "BrakeTrigger", "type": "Value", "id": "00000001-0000-0000-0000-000000000007", "expectedControlType": "Axis" },
+                { "name": "Handbrake", "type": "Button", "id": "00000001-0000-0000-0000-000000000008", "expectedControlType": "Button" },
+                { "name": "Nitro", "type": "Button", "id": "00000001-0000-0000-0000-000000000009", "expectedControlType": "Button" },
+                { "name": "Rewind", "type": "Button", "id": "00000001-0000-0000-0000-00000000000a", "expectedControlType": "Button" },
+                { "name": "Reset", "type": "Button", "id": "00000001-0000-0000-0000-00000000000b", "expectedControlType": "Button" },
+                { "name": "Camera", "type": "Button", "id": "00000001-0000-0000-0000-00000000000c", "expectedControlType": "Button" },
+                { "name": "Pause", "type": "Button", "id": "00000001-0000-0000-0000-00000000000d", "expectedControlType": "Button" },
+                { "name": "Photo", "type": "Button", "id": "00000001-0000-0000-0000-00000000000e", "expectedControlType": "Button" },
+                { "name": "Horn", "type": "Button", "id": "00000001-0000-0000-0000-00000000000f", "expectedControlType": "Button" },
+                { "name": "QuickSwitch", "type": "Button", "id": "00000001-0000-0000-0000-000000000010", "expectedControlType": "Button" },
+                { "name": "Look", "type": "Value", "id": "00000001-0000-0000-0000-000000000011", "expectedControlType": "Vector2" }
+            ],
+            "bindings": [
+                { "name": "", "id": "10000001-0000-0000-0000-000000000001", "path": "<Keyboard>/a", "action": "SteerLeft" },
+                { "name": "", "id": "10000001-0000-0000-0000-000000000002", "path": "<Keyboard>/left", "action": "SteerLeft" },
+                { "name": "", "id": "10000001-0000-0000-0000-000000000003", "path": "<Gamepad>/dpad/left", "action": "SteerLeft" },
+                { "name": "", "id": "10000001-0000-0000-0000-000000000004", "path": "<Keyboard>/d", "action": "SteerRight" },
+                { "name": "", "id": "10000001-0000-0000-0000-000000000005", "path": "<Keyboard>/right", "action": "SteerRight" },
+                { "name": "", "id": "10000001-0000-0000-0000-000000000006", "path": "<Gamepad>/dpad/right", "action": "SteerRight" },
+                { "name": "", "id": "10000001-0000-0000-0000-000000000007", "path": "<Gamepad>/leftStick/x", "action": "SteerStick" },
+                { "name": "", "id": "10000001-0000-0000-0000-000000000008", "path": "<Keyboard>/w", "action": "Throttle" },
+                { "name": "", "id": "10000001-0000-0000-0000-000000000009", "path": "<Keyboard>/up", "action": "Throttle" },
+                { "name": "", "id": "10000001-0000-0000-0000-00000000000a", "path": "<Gamepad>/rightTrigger", "action": "ThrottleTrigger" },
+                { "name": "", "id": "10000001-0000-0000-0000-00000000000b", "path": "<Keyboard>/s", "action": "Brake" },
+                { "name": "", "id": "10000001-0000-0000-0000-00000000000c", "path": "<Keyboard>/down", "action": "Brake" },
+                { "name": "", "id": "10000001-0000-0000-0000-00000000000d", "path": "<Gamepad>/leftTrigger", "action": "BrakeTrigger" },
+                { "name": "", "id": "10000001-0000-0000-0000-00000000000e", "path": "<Keyboard>/space", "action": "Handbrake" },
+                { "name": "", "id": "10000001-0000-0000-0000-00000000000f", "path": "<Gamepad>/buttonSouth", "action": "Handbrake" },
+                { "name": "", "id": "10000001-0000-0000-0000-000000000010", "path": "<Keyboard>/leftShift", "action": "Nitro" },
+                { "name": "", "id": "10000001-0000-0000-0000-000000000011", "path": "<Gamepad>/buttonWest", "action": "Nitro" },
+                { "name": "", "id": "10000001-0000-0000-0000-000000000012", "path": "<Keyboard>/r", "action": "Rewind" },
+                { "name": "", "id": "10000001-0000-0000-0000-000000000013", "path": "<Gamepad>/select", "action": "Rewind" },
+                { "name": "", "id": "10000001-0000-0000-0000-000000000014", "path": "<Keyboard>/backspace", "action": "Reset" },
+                { "name": "", "id": "10000001-0000-0000-0000-000000000015", "path": "<Keyboard>/c", "action": "Camera" },
+                { "name": "", "id": "10000001-0000-0000-0000-000000000016", "path": "<Gamepad>/rightShoulder", "action": "Camera" },
+                { "name": "", "id": "10000001-0000-0000-0000-000000000017", "path": "<Keyboard>/escape", "action": "Pause" },
+                { "name": "", "id": "10000001-0000-0000-0000-000000000018", "path": "<Gamepad>/start", "action": "Pause" },
+                { "name": "", "id": "10000001-0000-0000-0000-000000000019", "path": "<Keyboard>/f2", "action": "Photo" },
+                { "name": "", "id": "10000001-0000-0000-0000-00000000001a", "path": "<Keyboard>/h", "action": "Horn" },
+                { "name": "", "id": "10000001-0000-0000-0000-00000000001b", "path": "<Keyboard>/v", "action": "QuickSwitch" },
+                { "name": "", "id": "10000001-0000-0000-0000-00000000001c", "path": "<Gamepad>/buttonEast", "action": "QuickSwitch" },
+                { "name": "", "id": "10000001-0000-0000-0000-00000000001d", "path": "<Mouse>/delta", "action": "Look" },
+                { "name": "", "id": "10000001-0000-0000-0000-00000000001e", "path": "<Gamepad>/rightStick", "action": "Look" }
+            ]
+        }
+    ],
+    "controlSchemes": []
+}

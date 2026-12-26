@@ -1,0 +1,11 @@
+{
+  "referenceResolution": [1920, 1080],
+  "elements": {
+    "steerPad": { "pos": [40, 60], "size": [480, 170], "mode": "analog-drag" },
+    "gas": { "pos": [1670, 155], "size": [190, 200] },
+    "brake": { "pos": [1450, 155], "size": [170, 200] },
+    "drift": { "pos": [1450, 390], "size": [170, 90] },
+    "nitro": { "pos": [1670, 390], "size": [190, 90] },
+    "utilityRow": { "y": 940, "buttons": ["CAM", "RESET", "REWIND", "II"] }
+  }
+}
